@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Patagonia 26-27" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>Viaggio 20 Dic – 13 Gen — Bianco & Blu</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --bg: #f5f8fc;
+      --surface: #ffffff;
+      --surface-soft: #edf3fa;
+      --text: #162438;
+      --muted: #586b82;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-light: #cbdcfb;
+      --blue-tint: #e8f0fe;
+      --danger: #c94a4a;
+      --border: #d4e0f0;
+      --shadow: 0 4px 14px rgba(22, 36, 56, 0.06);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 4px rgba(22, 36, 56, 0.04);
+      z-index: 1000;
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--blue);
+      flex-shrink: 0;
+    }
+
+    .trip-title-input {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      min-width: 180px;
+      outline: none;
+    }
+
+    .trip-title-input:focus {
+      border-color: var(--blue);
+      background: var(--surface);
+    }
+
+    .date-range-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: var(--surface-soft);
+      padding: 5px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .date-range-box input[type="date"] {
+      padding: 5px 8px;
+      font-size: 0.84rem;
+      border-radius: 7px;
+      background: var(--surface);
+    }
+
+    .duration-badge {
+      font-weight: 700;
+      color: var(--blue-dark);
+      padding: 0 4px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    button, select, input, textarea {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 16px; /* Previene zoom automatico su iOS */
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: all 0.15s ease;
+    }
+
+    button:hover { background: var(--surface-soft); }
+
+    button.primary {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+    }
+
+    button.primary:hover {
+      background: var(--blue-dark);
+      border-color: var(--blue-dark);
+    }
+
+    button.soft {
+      background: var(--blue-tint);
+      color: var(--blue-dark);
+      border-color: var(--blue-light);
+    }
+
+    button.soft:hover { background: var(--blue-light); }
+
+    button.sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 7px;
+    }
+
+    button.danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid transparent;
+      padding: 6px 10px;
+      font-size: 1.1rem;
+    }
+
+    button.danger:hover {
+      background: #fdecec;
+      border-color: #f4d2d2;
+    }
+
+    .main {
+      display: flex;
+      flex: 1;
+      min-height: 550px;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 485px;
+      flex-shrink: 0;
+      background: var(--bg);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .map-wrapper {
+      flex: 1;
+      position: relative;
+      min-height: 500px;
+      background: #e6eef8;
+    }
+
+    #map {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .route-toolbar {
+      position: absolute;
+      top: 12px;
+      left: 54px;
+      z-index: 500;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    .route-toolbar select {
+      padding: 5px 8px;
+      font-size: 0.85rem;
+      border-radius: 7px;
+    }
+
+    /* Barra di navigazione inferiore visibile solo su mobile */
+    .mobile-nav {
+      display: none;
+    }
+
+    .mobile-header-toggle {
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      header {
+        padding: 8px 12px;
+        gap: 8px;
+      }
+
+      .trip-title-input {
+        flex: 1;
+        min-width: 140px;
+        font-size: 0.95rem;
+        padding: 6px 10px;
+      }
+
+      .mobile-header-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 10px;
+        font-size: 0.8rem;
+      }
+
+      .header-collapsible {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        gap: 8px;
+        padding-top: 6px;
+        border-top: 1px solid var(--border);
+      }
+
+      .header-collapsible.open {
+        display: flex;
+      }
+
+      .main {
+        flex-direction: column;
+        height: calc(100dvh - 54px - 58px - var(--safe-bottom));
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .sidebar {
+        width: 100%;
+        height: 100%;
+        border-right: none;
+        padding: 12px;
+        padding-bottom: 24px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .map-wrapper {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+      }
+
+      /* Gestione viste a schede su mobile */
+      body[data-mobile-view="agenda"] .map-wrapper,
+      body[data-mobile-view="agenda"] #expensesCard,
+      body[data-mobile-view="expenses"] .map-wrapper,
+      body[data-mobile-view="expenses"] #agendaCard,
+      body[data-mobile-view="map"] .sidebar {
+        display: none;
+      }
+
+      body[data-mobile-view="map"] .map-wrapper {
+        display: block;
+      }
+
+      .route-toolbar {
+        left: 10px;
+        right: 10px;
+        top: 10px;
+        justify-content: space-between;
+      }
+
+      .mobile-nav {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: calc(58px + var(--safe-bottom));
+        padding-bottom: var(--safe-bottom);
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        box-shadow: 0 -2px 10px rgba(22, 36, 56, 0.06);
+        z-index: 1100;
+      }
+
+      .mobile-nav button {
+        flex: 1;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        color: var(--muted);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 6px 4px;
+      }
+
+      .mobile-nav button .nav-icon {
+        font-size: 1.15rem;
+        line-height: 1;
+      }
+
+      .mobile-nav button.active {
+        color: var(--blue);
+        background: var(--blue-tint);
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 0.96rem;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .duration-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .days-bar {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .days-bar::-webkit-scrollbar { display: none; }
+
+    .day-tab {
+      padding: 8px 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+      background: var(--surface-soft);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+
+    .day-tab.has-items {
+      color: var(--text);
+      border-color: var(--blue-light);
+      background: var(--blue-tint);
+    }
+
+    .day-tab.active {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+    }
+
+    .day-meta-line {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .collapsible-form {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .collapsible-form.open {
+      display: block;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .form-grid .full { grid-column: 1 / -1; }
+
+    .search-row {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 6px;
+    }
+
+    .search-row input { flex: 1; min-width: 0; }
+
+    .item-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .item-card.done {
+      opacity: 0.65;
+      border-left-color: var(--muted);
+    }
+
+    .item-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .item-title-row input[type="checkbox"] {
+      accent-color: var(--blue);
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .done-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .item-meta {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 5px;
+      line-height: 1.45;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .item-meta a {
+      color: var(--blue-dark);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--blue-tint);
+      color: var(--blue-dark);
+      border: 1px solid var(--blue-light);
+    }
+
+    .expense-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--surface-soft);
+      font-size: 0.9rem;
+      gap: 8px;
+    }
+
+    .expense-row:last-child { border-bottom: none; }
+
+    .expense-sub {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .summary-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.9rem;
+    }
+
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      color: var(--blue-dark);
+      font-size: 1rem;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    #mapFallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body data-mobile-view="agenda">
+  <header>
+    <div class="brand-group">
+      <span class="brand-dot"></span>
+      <input id="tripTitle" class="trip-title-input" value="Viaggio Patagonia & Cile" />
+      <button type="button" class="soft mobile-header-toggle" onclick="toggleHeaderOptions()">⚙️ Opzioni</button>
+    </div>
+    <div id="headerCollapsible" class="header-collapsible" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+      <div class="date-range-box">
+        <span>Dal</span>
+        <input id="startDateInput" type="date" />
+        <span>al</span>
+        <input id="endDateInput" type="date" />
+        <button class="primary sm" onclick="applyDateRange()">Applica</button>
+        <span id="durationBadge" class="duration-badge">25 gg</span>
+      </div>
+      <div class="actions">
+        <button class="soft sm" onclick="reloadPresetList()">Ricarica lista</button>
+        <button class="soft sm" onclick="exportData()">Esporta JSON</button>
+        <button class="sm" onclick="document.getElementById('importFile').click()">Importa JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+      </div>
+    </div>
+  </header>
+
+  <div class="main">
+    <aside class="sidebar">
+      <div class="card">
+        <div class="card-header">
+          <h3>Calendario del viaggio</h3>
+          <div class="duration-controls">
+            <button class="soft sm" onclick="adjustTripLength(-1)">−1g</button>
+            <button class="primary sm" onclick="adjustTripLength(1)">+1g</button>
+          </div>
+        </div>
+        <div id="daysBar" class="days-bar"></div>
+        <div class="day-meta-line">
+          <span id="activeDaySubtitle">Giorno 1</span>
+          <span id="dayExpenseBadge" class="badge">0.00 €</span>
+        </div>
+      </div>
+
+      <div id="agendaCard" class="card">
+        <div class="card-header">
+          <h3>Lista da flaggare</h3>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="activeDayStats" class="hint" style="margin:0;">0/0</span>
+            <button type="button" class="primary sm" onclick="toggleAddForm()">+ Aggiungi</button>
+          </div>
+        </div>
+
+        <div id="addFormBox" class="collapsible-form">
+          <div class="form-grid">
+            <input id="itemTime" type="time" value="09:00" />
+            <select id="itemType">
+              <option value="Spostamento">Spostamento</option>
+              <option value="Visita">Visita</option>
+              <option value="Impegno">Impegno / Prenotazione</option>
+              <option value="Alloggio">Alloggio</option>
+              <option value="Cibo">Ristorante / Pausa</option>
+            </select>
+
+            <div class="search-row">
+              <input id="itemTitle" placeholder="Luogo o attività (es. El Calafate)" />
+              <button type="button" class="soft" onclick="geocodePlace()">Cerca</button>
+            </div>
+
+            <input id="itemLat" placeholder="Latitudine" />
+            <input id="itemLng" placeholder="Longitudine" />
+            <textarea id="itemNotes" class="full" rows="2" placeholder="Note, telefoni, link o dettagli..."></textarea>
+            <button class="primary full" onclick="addAgendaItem()">Salva nella lista</button>
+          </div>
+          <div id="geoStatus" class="hint"></div>
+        </div>
+
+        <div id="agendaList"></div>
+      </div>
+
+      <div id="expensesCard" class="card">
+        <div class="card-header">
+          <h3>Spese del viaggio</h3>
+          <select id="filterScope" onchange="renderExpenses()" style="padding:5px 8px; font-size:0.82rem;">
+            <option value="all">Tutto il viaggio</option>
+            <option value="day">Solo giorno attivo</option>
+          </select>
+        </div>
+        <div class="form-grid">
+          <input id="expDesc" placeholder="Voce spesa (es. Taxi, Bus)" />
+          <select id="expCat">
+            <option value="Trasporti">Trasporti</option>
+            <option value="Alloggio">Alloggio</option>
+            <option value="Cibo">Cibo</option>
+            <option value="Visite/Attività">Visite / Attività</option>
+            <option value="Altro">Altro</option>
+          </select>
+          <input id="expAmount" type="number" step="0.01" inputmode="decimal" placeholder="Importo" />
+          <select id="expCurrency">
+            <option value="EUR">EUR (€)</option>
+            <option value="ARS">ARS ($)</option>
+            <option value="CLP">CLP ($)</option>
+            <option value="USD">USD ($)</option>
+          </select>
+          <button class="soft full" onclick="addExpense()">Registra spesa</button>
+        </div>
+        <div id="expensesList" style="margin-top: 8px;"></div>
+        <div class="summary-box">
+          <div class="total-line">
+            <span>Totale stimato (EUR):</span>
+            <span id="expTotalEur">0.00 €</span>
+          </div>
+          <div id="expBreakdown" class="hint" style="margin:0;"></div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="map-wrapper">
+      <div class="route-toolbar">
+        <span><strong>Linea:</strong></span>
+        <select id="lineModeSelect" onchange="renderMap(getActiveDay())">
+          <option value="all_trip">Tutto il viaggio</option>
+          <option value="day_stops">Solo giorno attivo</option>
+        </select>
+      </div>
+      <div id="mapFallback">Caricamento mappa in corso...</div>
+      <div id="map"></div>
+    </div>
+  </div>
+
+  <!-- Barra navigazione inferiore per smartphone -->
+  <nav class="mobile-nav">
+    <button type="button" id="navAgenda" class="active" onclick="setMobileView('agenda')">
+      <span class="nav-icon">📋</span>
+      <span>Lista</span>
+    </button>
+    <button type="button" id="navMap" onclick="setMobileView('map')">
+      <span class="nav-icon">🗺️</span>
+      <span>Mappa</span>
+    </button>
+    <button type="button" id="navExpenses" onclick="setMobileView('expenses')">
+      <span class="nav-icon">💳</span>
+      <span>Spese</span>
+    </button>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const STORAGE_KEY = "trip_custom_list_white_blue_v2";
+
+    const TO_EUR = {
+      EUR: 1,
+      USD: 0.92,
+      ARS: 0.0009,
+      CLP: 0.00095
+    };
+
+    function setMobileView(view) {
+      document.body.setAttribute("data-mobile-view", view);
+      document.getElementById("navAgenda").classList.toggle("active", view === "agenda");
+      document.getElementById("navMap").classList.toggle("active", view === "map");
+      document.getElementById("navExpenses").classList.toggle("active", view === "expenses");
+      if (view === "map" && map) {
+        setTimeout(() => {
+          map.invalidateSize();
+          renderMap(getActiveDay());
+        }, 120);
+      }
+    }
+
+    function toggleHeaderOptions() {
+      const box = document.getElementById("headerCollapsible");
+      box.classList.toggle("open");
+    }
+
+    function toggleAddForm() {
+      const box = document.getElementById("addFormBox");
+      box.classList.toggle("open");
+    }
+
+    function syncResponsiveHeader() {
+      const box = document.getElementById("headerCollapsible");
+      if (window.innerWidth > 900) {
+        box.style.display = "flex";
+      } else {
+        box.style.display = "";
+      }
+    }
+    window.addEventListener("resize", syncResponsiveHeader);
+    syncResponsiveHeader();
+
+    function parseIsoDate(iso) {
+      const [y, m, d] = iso.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatIsoDate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function buildDateRangeDays(startIso, endIso, existingDays = []) {
+      const existingMap = new Map(existingDays.map(d => [d.dateIso, d.items || []]));
+      const days = [];
+      const cur = parseIsoDate(startIso);
+      const end = parseIsoDate(endIso);
+      let idx = 1;
+
+      while (cur <= end) {
+        const iso = formatIsoDate(cur);
+        const labelShort = cur.toLocaleDateString("it-IT", { day: "2-digit", month: "short" });
+        const labelFull = cur.toLocaleDateString("it-IT", {
+          weekday: "long",
+          day: "2-digit",
+          month: "long",
+          year: "numeric"
+        });
+
+        days.push({
+          id: "d_" + iso,
+          dayNumber: idx,
+          dateIso: iso,
+          labelShort,
+          labelFull,
+          items: existingMap.get(iso) || []
+        });
+
+        cur.setDate(cur.getDate() + 1);
+        idx++;
+      }
+      return days;
+    }
+
+    function createCustomTripState() {
+      const startIso = "2026-12-20";
+      const endIso = "2027-01-13";
+      const days = buildDateRangeDays(startIso, endIso);
+      const byDate = Object.fromEntries(days.map(d => [d.dateIso, d]));
+
+      const add = (dateIso, time, type, title, notes = "", lat = null, lng = null) => {
+        if (!byDate[dateIso]) return;
+        byDate[dateIso].items.push({
+          id: "it_" + dateIso + "_" + Math.random().toString(36).slice(2, 7),
+          time,
+          type,
+          title,
+          notes,
+          lat,
+          lng,
+          done: false
+        });
+      };
+
+      // GIORNO 1 -> BUENOS AIRES 20/12 (Punto 1 della rotta)
+      add("2026-12-20", "08:30", "Spostamento", "Arrivo / Transfer a Buenos Aires", "Punto di partenza itinerario", -34.6037, -58.3816);
+      add("2026-12-20", "09:30", "Alloggio", "Check in HOTEL (con transfer - lasciare bagagli)", "0039 3408867832 solo chiamate
+0039 3313346114 messaggi", -34.6037, -58.3816);
+      add("2026-12-20", "11:00", "Impegno", "Fare SIM", "https://maps.app.goo.gl/6i9fRJkNCSh6vrhr6");
+      add("2026-12-20", "14:00", "Visita", "Visitare se non siamo demoliti", "");
+      add("2026-12-20", "19:30", "Cibo", "Cena e Nanna prestissimo", "");
+
+      // GIORNO 2 -> EL CALAFATE 21/12
+      add("2026-12-21", "01:50", "Impegno", "Check out HOTEL", "");
+      add("2026-12-21", "05:45", "Spostamento", "Aereo per El Calafate (arrivo ore 9:10 AM)", "Volo mattutino verso El Calafate", -50.3379, -72.2648);
+      add("2026-12-21", "09:20", "Spostamento", "Taxi per alloggio al momento", "");
+      add("2026-12-21", "10:30", "Alloggio", "Check in (ore 10:00 / 11:00)", "https://maps.app.goo.gl/qS4SfeizoH5wSNWMA");
+      add("2026-12-21", "12:00", "Visita", "Visitare + spesa", "");
+      add("2026-12-21", "20:30", "Cibo", "Cena e Nanna", "");
+
+      // GIORNO 3 - EL CALAFATE 22/12
+      add("2026-12-22", "10:00", "Impegno", "Ritrovo ore 10:00 AM", "https://maps.app.goo.gl/jtzje6cTHS6FAAeMA");
+      add("2026-12-22", "10:30", "Visita", "Gita al Perito Moreno", "Escursione ghiacciaio Perito Moreno", -50.4957, -73.0385);
+      add("2026-12-22", "18:00", "Spostamento", "Rientro a piedi ad alloggio", "");
+      add("2026-12-22", "20:30", "Cibo", "Cena e Nanna", "");
+
+      // GIORNO 4 -> USHUAIA 23/12
+      add("2026-12-23", "09:00", "Impegno", "Sveglia rilassata", "");
+      add("2026-12-23", "13:30", "Spostamento", "Taxi per Aeroporto", "");
+      add("2026-12-23", "15:30", "Spostamento", "Volo per Ushuaia (arrivo ore 16:50)", "Volo verso Ushuaia", -54.8019, -68.3030);
+      add("2026-12-23", "17:30", "Alloggio", "Check in (ore 17:00 / 18:00)", "https://maps.app.goo.gl/aojJN4jkvCXxBhTW9");
+      add("2026-12-23", "20:00", "Cibo", "Spesa o cena fuori", "");
+      add("2026-12-23", "22:30", "Impegno", "Nanna", "");
+
+      // GIORNO 5 - USHUAIA 24/12
+      add("2026-12-24", "10:00", "Visita", "Qualcosa (Ushuaia)", "Giornata del 24 dicembre a Ushuaia", -54.8019, -68.3030);
+
+      // GIORNO 6 - USHUAIA 25/12
+      add("2026-12-25", "08:00", "Spostamento", "Taxi per Laguna Esmeralda", "");
+      add("2026-12-25", "09:00", "Visita", "Laguna Esmeralda", "Escursione Laguna Esmeralda", -54.6825, -68.1286);
+      add("2026-12-25", "16:00", "Spostamento", "Taxi di rientro", "");
+
+      // GIORNO 7 - USHUAIA 26/12
+      add("2026-12-26", "08:00", "Impegno", "Ritrovo ore 8:00 (passano loro)", "");
+      add("2026-12-26", "08:30", "Visita", "Gita parco (Terra del Fuoco)", "Parco Nazionale Terra del Fuoco", -54.8333, -68.5667);
+      add("2026-12-26", "14:00", "Visita", "Ritrovo per pinguini", "https://maps.app.goo.gl/2PuYzWAgGYDnXDXn6");
+
+      // GIORNO 8 -> EL CALAFATE 27/12
+      add("2026-12-27", "06:30", "Impegno", "Check out", "");
+      add("2026-12-27", "07:00", "Spostamento", "Taxi per aeroporto ore 7:00 AM", "");
+      add("2026-12-27", "09:30", "Spostamento", "Volo per El Calafate (arrivo 10:50 AM)", "Rientro a El Calafate", -50.3379, -72.2648);
+      add("2026-12-27", "12:30", "Cibo", "Giro + Pranzo", "");
+      add("2026-12-27", "15:00", "Visita", "Visitare", "");
+      add("2026-12-27", "20:30", "Cibo", "Cena e Nanna", "");
+
+      // GIORNO 9 -> EL CHALTEN 28/12
+      add("2026-12-28", "09:00", "Spostamento", "Bus per El Chaltén", "Impostare orario bus preciso", -49.3316, -72.8868);
+      add("2026-12-28", "14:00", "Visita", "Visitare", "");
+
+      // GIORNI 10 - 11 EL CHALTEN 29/12 - 30/12
+      add("2026-12-29", "09:00", "Visita", "El Chaltén — Giornata 29/12", "", -49.3316, -72.8868);
+      add("2026-12-30", "09:00", "Visita", "El Chaltén — Giornata 30/12", "", -49.3316, -72.8868);
+
+      // GIORNO 12 - EL CHALTEN 31/12
+      add("2026-12-31", "08:00", "Visita", "Partenza trekking di 2 giorni per Fitz Roy", "", -49.2712, -73.0426);
+      add("2026-12-31", "18:00", "Alloggio", "Dormire sotto il Fitz Roy", "Notte del 31 dicembre in tenda/trekking", -49.2712, -73.0426);
+
+      // GIORNO 13 - EL CHALTEN 1/1
+      add("2027-01-01", "09:00", "Visita", "Esplorare", "");
+      add("2027-01-01", "16:00", "Spostamento", "Tornare a casa / rientro", "");
+
+      // GIORNI 14 - 18 EL CHALTEN 2/1 - 6/1
+      add("2027-01-02", "09:00", "Visita", "El Chaltén — 2 gennaio", "", -49.3316, -72.8868);
+      add("2027-01-03", "09:00", "Visita", "El Chaltén — 3 gennaio", "", -49.3316, -72.8868);
+      add("2027-01-04", "09:00", "Visita", "El Chaltén — 4 gennaio", "", -49.3316, -72.8868);
+      add("2027-01-05", "09:00", "Visita", "El Chaltén — 5 gennaio", "", -49.3316, -72.8868);
+      add("2027-01-06", "09:00", "Visita", "El Chaltén — 6 gennaio", "", -49.3316, -72.8868);
+
+      // GIORNO 19 -> PUERTO NATALES 7/1
+      add("2027-01-07", "08:00", "Spostamento", "Bus per El Calafate", "", -50.3379, -72.2648);
+      add("2027-01-07", "13:00", "Spostamento", "Bus per Puerto Natales", "", -51.7263, -72.5063);
+
+      // GIORNO 20 - EL CHALTEN 8/1
+      add("2027-01-08", "09:00", "Visita", "El Chaltén (come da lista 8/1)", "", -49.3316, -72.8868);
+
+      // GIORNO 21 -> EL CALAFATE 9/1
+      add("2027-01-09", "10:00", "Spostamento", "Trasferimento a El Calafate", "", -50.3379, -72.2648);
+
+      // GIORNO 22 - EL CALAFATE 10/1
+      add("2027-01-10", "13:30", "Spostamento", "Bus per Aeroporto El Calafate", "Impostare orario bus preciso", -50.2804, -72.0531);
+      add("2027-01-10", "16:20", "Spostamento", "Volo per Buenos Aires (arrivo ore 19:20 PM)", "Rientro a Buenos Aires", -34.6037, -58.3816);
+      add("2027-01-10", "19:30", "Spostamento", "Transfer per HOTEL", "");
+      add("2027-01-10", "20:30", "Cibo", "Cena + Nanna", "");
+
+      // GIORNI 23 - 25 BUENOS AIRES 11/1 - 13/1
+      add("2027-01-11", "10:00", "Visita", "Buenos Aires — Visitare (11/1)", "", -34.6037, -58.3816);
+      add("2027-01-12", "10:00", "Visita", "Buenos Aires — 12/1", "", -34.6037, -58.3816);
+      add("2027-01-13", "10:00", "Visita", "Buenos Aires — 13/1", "", -34.6037, -58.3816);
+
+      return {
+        title: "Viaggio 20 Dic – 13 Gen",
+        startDate: startIso,
+        endDate: endIso,
+        activeDayId: days[0].id,
+        days,
+        expenses: []
+      };
+    }
+
+    let state = loadState() || createCustomTripState();
+    let map = null;
+    let layerGroup = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.days) || parsed.days.length === 0) return null;
+        return parsed;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+    }
+
+    function reloadPresetList() {
+      if (!confirm("Vuoi ricaricare tutta la lista del 20/12 – 13/01 azzerando eventuali modifiche locali?")) return;
+      state = createCustomTripState();
+      saveState();
+    }
+
+    function applyDateRange() {
+      const newStart = document.getElementById("startDateInput").value;
+      const newEnd = document.getElementById("endDateInput").value;
+      if (!newStart || !newEnd) return;
+
+      const startObj = parseIsoDate(newStart);
+      const endObj = parseIsoDate(newEnd);
+      if (endObj < startObj) {
+        alert("La data di rientro non può essere precedente alla data di partenza.");
+        document.getElementById("startDateInput").value = state.startDate;
+        document.getElementById("endDateInput").value = state.endDate;
+        return;
+      }
+
+      const diffDays = Math.round((endObj - startObj) / (1000 * 60 * 60 * 24)) + 1;
+      if (diffDays > 180) {
+        alert("La durata massima consentita è di 180 giorni.");
+        return;
+      }
+
+      state.startDate = newStart;
+      state.endDate = newEnd;
+      state.days = buildDateRangeDays(newStart, newEnd, state.days);
+
+      const dayLookup = Object.fromEntries(state.days.map(d => [d.dateIso, d]));
+      state.expenses = state.expenses
+        .filter(e => !e.dateIso || Boolean(dayLookup[e.dateIso]))
+        .map(e => {
+          if (e.dateIso && dayLookup[e.dateIso]) {
+            return {
+              ...e,
+              dayId: dayLookup[e.dateIso].id,
+              dayNumber: dayLookup[e.dateIso].dayNumber,
+              dateLabel: dayLookup[e.dateIso].labelShort
+            };
+          }
+          return e;
+        });
+
+      if (!state.days.some(d => d.id === state.activeDayId)) {
+        state.activeDayId = state.days[0].id;
+      }
+      saveState();
+    }
+
+    function adjustTripLength(deltaDays) {
+      if (deltaDays < 0 && state.days.length <= 1) return;
+      const endObj = parseIsoDate(state.endDate);
+      endObj.setDate(endObj.getDate() + deltaDays);
+      document.getElementById("endDateInput").value = formatIsoDate(endObj);
+      applyDateRange();
+    }
+
+    function getActiveDay() {
+      return state.days.find(d => d.id === state.activeDayId) || state.days[0];
+    }
+
+    function selectDay(id) {
+      state.activeDayId = id;
+      saveState();
+    }
+
+    function initMap() {
+      if (typeof L === "undefined") {
+        document.getElementById("mapFallback").textContent =
+          "Impossibile caricare la mappa. Controlla la connessione Internet.";
+        return;
+      }
+
+      document.getElementById("mapFallback").style.display = "none";
+      map = L.map("map").setView([-49.5, -69.5], 5);
+
+      const streetLayer = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+        { maxZoom: 19, attribution: "Tiles &copy; Esri" }
+      );
+      const topoLayer = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+        { maxZoom: 19, attribution: "Tiles &copy; Esri" }
+      );
+      const satelliteLayer = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        { maxZoom: 19, attribution: "Tiles &copy; Esri" }
+      );
+
+      streetLayer.addTo(map);
+      L.control.layers({
+        "Stradale": streetLayer,
+        "Topografica": topoLayer,
+        "Satellite": satelliteLayer
+      }).addTo(map);
+
+      layerGroup = L.layerGroup().addTo(map);
+
+      setTimeout(() => {
+        map.invalidateSize();
+        renderMap(getActiveDay());
+      }, 200);
+
+      window.addEventListener("resize", () => {
+        if (map) map.invalidateSize();
+      });
+    }
+
+    async function geocodePlace() {
+      const query = document.getElementById("itemTitle").value.trim();
+      const statusEl = document.getElementById("geoStatus");
+      if (!query) {
+        statusEl.textContent = "Scrivi prima il luogo o la tappa da cercare.";
+        return;
+      }
+      statusEl.textContent = "Ricerca coordinate in corso...";
+      try {
+        const res = await fetch(`https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(query)}`);
+        const data = await res.json();
+        if (data && data.features && data.features.length > 0) {
+          const [lon, lat] = data.features[0].geometry.coordinates;
+          const props = data.features[0].properties;
+          document.getElementById("itemLat").value = parseFloat(lat).toFixed(5);
+          document.getElementById("itemLng").value = parseFloat(lon).toFixed(5);
+          statusEl.textContent = `Trovato: ${[props.name, props.city, props.country].filter(Boolean).join(", ")}`;
+        } else {
+          statusEl.textContent = "Luogo non trovato: puoi comunque aggiungerlo senza coordinate.";
+        }
+      } catch {
+        statusEl.textContent = "Errore di rete durante la ricerca.";
+      }
+    }
+
+    function addAgendaItem() {
+      const title = document.getElementById("itemTitle").value.trim();
+      if (!title) return;
+      const day = getActiveDay();
+      const lat = parseFloat(document.getElementById("itemLat").value);
+      const lng = parseFloat(document.getElementById("itemLng").value);
+
+      day.items.push({
+        id: "i" + Date.now(),
+        time: document.getElementById("itemTime").value || "09:00",
+        type: document.getElementById("itemType").value,
+        title,
+        lat: Number.isFinite(lat) ? lat : null,
+        lng: Number.isFinite(lng) ? lng : null,
+        notes: document.getElementById("itemNotes").value.trim(),
+        done: false
+      });
+
+      day.items.sort((a, b) => a.time.localeCompare(b.time));
+      document.getElementById("itemTitle").value = "";
+      document.getElementById("itemNotes").value = "";
+      document.getElementById("geoStatus").textContent = "";
+      document.getElementById("addFormBox").classList.remove("open");
+      saveState();
+    }
+
+    function toggleAgendaItem(id) {
+      const day = getActiveDay();
+      const item = day.items.find(i => i.id === id);
+      if (item) item.done = !item.done;
+      saveState();
+    }
+
+    function deleteAgendaItem(id) {
+      const day = getActiveDay();
+      day.items = day.items.filter(i => i.id !== id);
+      saveState();
+    }
+
+    function addExpense() {
+      const desc = document.getElementById("expDesc").value.trim();
+      const amount = parseFloat(document.getElementById("expAmount").value);
+      if (!desc || !Number.isFinite(amount) || amount <= 0) return;
+
+      const day = getActiveDay();
+      state.expenses.push({
+        id: "e" + Date.now(),
+        dayId: day.id,
+        dateIso: day.dateIso,
+        dateLabel: day.labelShort,
+        dayNumber: day.dayNumber,
+        desc,
+        category: document.getElementById("expCat").value,
+        amount,
+        currency: document.getElementById("expCurrency").value
+      });
+
+      document.getElementById("expDesc").value = "";
+      document.getElementById("expAmount").value = "";
+      saveState();
+    }
+
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter(e => e.id !== id);
+      saveState();
+    }
+
+    function toEur(amount, currency) {
+      return amount * (TO_EUR[currency] || 1);
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "viaggio-20dic-13gen.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.days) && parsed.days.length > 0) {
+            state = parsed;
+            saveState();
+          } else {
+            alert("Struttura JSON non valida.");
+          }
+        } catch {
+          alert("File JSON non valido.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function createBlueIcon(number) {
+      return L.divIcon({
+        className: "",
+        html: `<div style="
+          background:#2563eb;
+          color:#ffffff;
+          width:26px;
+          height:26px;
+          border-radius:50%;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          font-weight:700;
+          font-size:12px;
+          border:2px solid #ffffff;
+          box-shadow:0 2px 6px rgba(29,78,216,0.35);
+        ">${number}</div>`,
+        iconSize: [26, 26],
+        iconAnchor: [13, 13]
+      });
+    }
+
+    function getAllTripMovements() {
+      const movements = [];
+      state.days.forEach(d => {
+        const sortedItems = [...d.items].sort((a, b) => a.time.localeCompare(b.time));
+        sortedItems.forEach(item => {
+          if (Number.isFinite(item.lat) && Number.isFinite(item.lng) && item.type === "Spostamento") {
+            movements.push({
+              ...item,
+              dateLabel: d.labelShort,
+              dayNumber: d.dayNumber
+            });
+          }
+        });
+      });
+      return movements;
+    }
+
+    function renderMap(day) {
+      if (!map || !layerGroup) return;
+      layerGroup.clearLayers();
+
+      const mode = document.getElementById("lineModeSelect").value;
+      const allMovements = getAllTripMovements();
+      const dayGeoItems = day.items.filter(i => Number.isFinite(i.lat) && Number.isFinite(i.lng));
+
+      if (mode === "all_trip") {
+        allMovements.forEach((m, idx) => {
+          L.marker([m.lat, m.lng], { icon: createBlueIcon(idx + 1) })
+            .addTo(layerGroup)
+            .bindPopup(`<b>${idx + 1}. ${m.title}</b><br>${m.dateLabel} · ${m.time} · Spostamento`);
+        });
+
+        dayGeoItems
+          .filter(i => i.type !== "Spostamento")
+          .forEach(item => {
+            L.circleMarker([item.lat, item.lng], {
+              radius: 7,
+              color: "#1d4ed8",
+              fillColor: "#60a5fa",
+              fillOpacity: 0.9,
+              weight: 2
+            })
+              .addTo(layerGroup)
+              .bindPopup(`<b>${item.title}</b><br>${item.time} · ${item.type}`);
+          });
+
+        const routeCoords = allMovements.map(m => [m.lat, m.lng]);
+        if (routeCoords.length > 1) {
+          L.polyline(routeCoords, {
+            color: "#1d4ed8",
+            weight: 4,
+            opacity: 0.9
+          }).addTo(layerGroup);
+        }
+        if (routeCoords.length > 0) {
+          map.fitBounds(routeCoords, { padding: [45, 45], maxZoom: 11 });
+        } else if (dayGeoItems.length > 0) {
+          map.fitBounds(dayGeoItems.map(i => [i.lat, i.lng]), { padding: [45, 45], maxZoom: 12 });
+        }
+      } else {
+        dayGeoItems.forEach((item, idx) => {
+          L.marker([item.lat, item.lng], { icon: createBlueIcon(idx + 1) })
+            .addTo(layerGroup)
+            .bindPopup(`<b>${idx + 1}. ${item.title}</b><br>${item.time} · ${item.type}`);
+        });
+
+        const dayCoords = dayGeoItems.map(i => [i.lat, i.lng]);
+        if (dayCoords.length > 1) {
+          L.polyline(dayCoords, {
+            color: "#1d4ed8",
+            weight: 4,
+            dashArray: "7, 6"
+          }).addTo(layerGroup);
+        }
+        if (dayCoords.length > 0) {
+          map.fitBounds(dayCoords, { padding: [45, 45], maxZoom: 12 });
+        }
+      }
+    }
+
+    function renderExpenses() {
+      const day = getActiveDay();
+      const scope = document.getElementById("filterScope").value;
+      const list = scope === "day"
+        ? state.expenses.filter(e => e.dayId === day.id)
+        : state.expenses;
+
+      const expList = document.getElementById("expensesList");
+      expList.innerHTML = "";
+
+      let totalEur = 0;
+      const byCurr = {};
+
+      list.forEach(e => {
+        const eurVal = toEur(e.amount, e.currency);
+        totalEur += eurVal;
+        byCurr[e.currency] = (byCurr[e.currency] || 0) + e.amount;
+
+        const row = document.createElement("div");
+        row.className = "expense-row";
+        row.innerHTML = `
+          <div>
+            <div><strong>${e.desc}</strong> <span class="badge">${e.category}</span></div>
+            <div class="expense-sub">${e.dateLabel || ("Giorno " + e.dayNumber)} · ~${eurVal.toFixed(2)} €</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; white-space:nowrap;">
+            <strong>${e.amount.toFixed(2)} ${e.currency}</strong>
+            <button class="danger" onclick="deleteExpense('${e.id}')">×</button>
+          </div>
+        `;
+        expList.appendChild(row);
+      });
+
+      document.getElementById("expTotalEur").textContent = `${totalEur.toFixed(2)} €`;
+      const parts = Object.entries(byCurr).map(([c, v]) => `${v.toFixed(2)} ${c}`);
+      document.getElementById("expBreakdown").textContent =
+        parts.length > 0 ? `Valute registrate: ${parts.join(" · ")}` : "Nessuna spesa registrata.";
+
+      const dayEur = state.expenses
+        .filter(e => e.dayId === day.id)
+        .reduce((acc, e) => acc + toEur(e.amount, e.currency), 0);
+      document.getElementById("dayExpenseBadge").textContent = `${day.labelShort}: ${dayEur.toFixed(2)} €`;
+    }
+
+    function formatNotesHtml(notes) {
+      if (!notes) return "";
+      const escaped = notes
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      return escaped.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener">Apri link mappa ↗</a>');
+    }
+
+    function render() {
+      const titleEl = document.getElementById("tripTitle");
+      titleEl.value = state.title;
+      titleEl.onchange = () => { state.title = titleEl.value; saveState(); };
+
+      document.getElementById("startDateInput").value = state.startDate;
+      document.getElementById("endDateInput").value = state.endDate;
+      document.getElementById("durationBadge").textContent = `${state.days.length} gg`;
+
+      const daysBar = document.getElementById("daysBar");
+      daysBar.innerHTML = "";
+      state.days.forEach(d => {
+        const btn = document.createElement("button");
+        const isActive = d.id === state.activeDayId;
+        const hasItems = d.items.length > 0;
+        const doneCount = d.items.filter(i => i.done).length;
+        btn.className = "day-tab" + (isActive ? " active" : hasItems ? " has-items" : "");
+        btn.textContent = `G${d.dayNumber} · ${d.labelShort}${hasItems ? ` (${doneCount}/${d.items.length})` : ""}`;
+        btn.onclick = () => selectDay(d.id);
+        daysBar.appendChild(btn);
+      });
+
+      const day = getActiveDay();
+      const doneInDay = day.items.filter(i => i.done).length;
+      document.getElementById("activeDaySubtitle").textContent =
+        `Giorno ${day.dayNumber} di ${state.days.length} · ${day.labelFull}`;
+      document.getElementById("activeDayStats").textContent =
+        `${doneInDay}/${day.items.length}`;
+
+      const agendaList = document.getElementById("agendaList");
+      agendaList.innerHTML = "";
+      day.items.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "item-card" + (item.done ? " done" : "");
+        div.innerHTML = `
+          <div>
+            <div class="item-title-row">
+              <input type="checkbox" ${item.done ? "checked" : ""} onchange="toggleAgendaItem('${item.id}')" />
+              <span class="badge">${item.time} · ${item.type}</span>
+              <strong class="${item.done ? "done-text" : ""}">${item.title}</strong>
+            </div>
+            ${item.notes ? `<div class="item-meta">${formatNotesHtml(item.notes)}</div>` : ""}
+          </div>
+          <button class="danger" onclick="deleteAgendaItem('${item.id}')">×</button>
+        `;
+        agendaList.appendChild(div);
+      });
+
+      renderExpenses();
+      renderMap(day);
+    }
+
+    initMap();
+    render();
+  </script>
+</body>
+</html>
